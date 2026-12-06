@@ -10,7 +10,25 @@
 .main{flex:1;padding:16px;overflow:hidden;padding-bottom:90px}
 .topbar{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .topbar h1{font-size:18px;margin:0;color:#1E2A3A}
-.search{flex:1;max-width:320px;background:white;border-radius:99px;display:flex;padding:7px 10px}.search input{flex:1;border:0;outline:0;font-size:12px;background:transparent}
+.search{
+  flex: 1;
+  max-width: none;
+  height: 36px;
+  background: white;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+.search input{
+  flex: 1;
+  border: 0;
+  outline: 0;
+  font-size: 12px;
+  background: transparent;
+  height: 100%;
+  padding: 0;
+}
 .greet-card{background:linear-gradient(135deg,#3A4A5E,#5A6B84);color:white;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;margin-top:14px}
 .greet-card img{width:68px;height:68px;border-radius:50%;object-fit:cover}
 .greet-card b{font-size:14px}.greet-card p{font-size:11px;opacity:.85;margin:4px 0 8px}
