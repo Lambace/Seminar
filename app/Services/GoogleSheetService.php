@@ -14,8 +14,15 @@ class GoogleSheetService
 
     public function __construct()
     {
-        // ID Spreadsheet di-hardcode di sini
-        $this->spreadsheetId = '8coYeyoJjeUqmeENqRHiNUJapWWkCDAaDUdAoSHRtPTF';
+        // ID Spreadsheet diambil dari config (google_sheets.spreadsheet_id via env),
+        // jangan hardcode di sini.
+        $this->spreadsheetId = (string) config('google_sheets.spreadsheet_id');
+
+        if ($this->spreadsheetId === '') {
+            throw new \RuntimeException(
+                'GOOGLE_SPREADSHEET_ID belum diset di .env atau config/google_sheets.php.'
+            );
+        }
 
         $client = new Client();
         $client->setApplicationName(config('app.name'));
@@ -23,8 +30,8 @@ class GoogleSheetService
             'https://www.googleapis.com/auth/spreadsheets',
         ]);
 
-        // Path ke file JSON
-        $path = storage_path('app/google/service-account.json');
+        // Path ke file JSON bisa dioverride lewat config/env.
+        $path = config('google_sheets.credentials_path', storage_path('app/google/service-account.json'));
 
         if (!File::exists($path)) {
             throw new \RuntimeException(

@@ -19,7 +19,9 @@ class RekapController extends Controller
 
             $rekap = collect($rows)->skip(1)->values();
         } catch (\Throwable $e) {
-            $error = 'Gagal membaca Google Sheets: ' . $e->getMessage();
+            report($e);
+            // Jangan bocorkan detail exception ke user di production.
+            $error = 'Gagal membaca Google Sheets. Coba lagi nanti atau hubungi admin.';
         }
 
         return view('rekap.index', [
