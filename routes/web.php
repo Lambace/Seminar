@@ -26,3 +26,7 @@ Route::get('/panduan', [SeminarDashboardController::class, 'panduan'])->name('pa
 Route::get('/profil', [SeminarDashboardController::class, 'profil'])->name('profil.index');
 Route::get('/pembelian', fn() => view('pembelian.index'))->name('pembelian.index');
 Route::get('/pengaturan', fn() => view('pengaturan.index'))->name('pengaturan.index');
+Route::get('/rubrik', function () {
+    return view('rubrik.index', ['kriteria' => config('rubrik.kriteria')]);
+})->name('rubrik.index');
+
