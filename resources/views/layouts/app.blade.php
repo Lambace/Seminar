@@ -23,30 +23,23 @@
     <div class="premium"><div style="font-size:22px">👑</div><b>Go Premium</b><p>Fitur lengkap seminar</p></div>
   </aside>
 
+<main class="main">
+  <div class="topbar-mobile"><span>☰</span><h1>@yield('title','Dashboard')</h1><span>🔔</span><span style="width:36px;height:36px;border-radius:50%;background:#E0E7FF;display:grid;place-items:center">👤</span></div>
+
+  <div class="topbar"><h1>@yield('title','Dashboard')</h1><span>🔔</span><span style="font-size:22px">👤</span></div>
+
   <main class="main">
-    {{-- Versi HP --}}
-    <div class="topbar-mobile">
-      <span>☰</span>
-      <h1>@yield('title','Dashboard')</h1>
-      <span>🔔</span>
-      <span style="width:36px;height:36px;border-radius:50%;background:#E0E7FF;display:grid;place-items:center">👤</span>
-    </div>
+  {{-- Desktop: ini yang tampil --}}
+  <div class="topbar"><h1>@yield('title','Dashboard')</h1><span>🔔</span><span style="font-size:22px">👤</span></div>
 
-    {{-- Versi desktop: judul + lonceng + avatar aja, search-nya TIDAK di sini lagi --}}
-    <div class="topbar">
-      <h1>@yield('title','Dashboard')</h1>
-      <span>🔔</span>
-      <span style="font-size:22px">👤</span>
-    </div>
+  {{-- HP: ini yang tampil --}}
+  <div class="topbar-mobile"><span>☰</span><h1>@yield('title','Dashboard')</h1><span>🔔</span><span style="width:36px;height:36px;border-radius:50%;background:#E0E7FF;display:grid;place-items:center">👤</span></div>
 
-    {{-- Search bar: baris sendiri, lebar full sama kayak card --}}
-    <div class="search">
-      <input type="search" placeholder="Search for seminar..." aria-label="Cari seminar">
-      <span>🔍</span>
-    </div>
+  {{-- SATU-SATUNYA SEARCH BAR --}}
+  <div class="search"><input type="search" placeholder="Search for seminar..."><span>🔍</span></div>
 
-    @yield('content')
-  </main>
+  @yield('content')
+</main>
 </div>
 
 <nav class="bottom-nav">

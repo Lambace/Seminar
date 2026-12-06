@@ -3,8 +3,7 @@
 @section('content')
 <div class="phone">
   <div class="topbar"><span style="font-size:20px">☰</span><h1>Dashboard</h1><span>🔔</span><span class="ava">👤</span></div>
-  <div class="search"><input placeholder="Search for seminar..."><span>🔍</span></div>
-  <div class="greet-card"><img src="https://i.pravatar.cc/100?img=12"><div style="flex:1"><b>Good Evening, Rizki!</b><p>Time for your next seminar!</p><a href="{{ route('jadwal.index') }}" class="btn-play" style="text-decoration:none">▶ Lihat Jadwal</a></div></div>
+    <div class="greet-card"><img src="https://i.pravatar.cc/100?img=12"><div style="flex:1"><b>Good Evening, Rizki!</b><p>Time for your next seminar!</p><a href="{{ route('jadwal.index') }}" class="btn-play" style="text-decoration:none">▶ Lihat Jadwal</a></div></div>
   <div class="menu-scroll">
     <a href="{{ route('home') }}" class="menu-chip active">🏠 Dashboard</a>
     <a href="{{ route('pengajuan.index') }}" class="menu-chip">📝 Pengajuan Seminar</a>
