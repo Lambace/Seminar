@@ -1,87 +1,20 @@
 <?php
-
 namespace App\Http\Controllers;
-
-use App\Services\GoogleSheetService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
-
-class PenilaianController extends Controller
-{
-    public function __construct(private GoogleSheetService $sheet)
-    {
-    }
-
-    public function create(): View
-    {
-        return view('penilaian.create', [
-            'kriteria' => config('rubrik.kriteria'),
-        ]);
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'nama_siswa' => ['required', 'string', 'max:120'],
-            'nis' => ['required', 'string', 'max:30'],
-            'kelas' => ['required', 'string', 'max:20'],
-            'judul_pkl' => ['required', 'string', 'max:255'],
-            'nama_penguji' => ['required', 'string', 'max:120'],
-
-            'nilai.laporan' => ['required', 'numeric', 'min:0', 'max:100'],
-            'nilai.presentasi' => ['required', 'numeric', 'min:0', 'max:100'],
-            'nilai.materi' => ['required', 'numeric', 'min:0', 'max:100'],
-            'nilai.sikap' => ['required', 'numeric', 'min:0', 'max:100'],
-
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $nilaiAkhir = 0;
-
-        foreach (config('rubrik.kriteria') as $key => $item) {
-            $nilaiAkhir += ((float) $validated['nilai'][$key]) * $item['bobot'] / 100;
-        }
-
-        $nilaiAkhir = round($nilaiAkhir, 2);
-
-        $predikat = match (true) {
-            $nilaiAkhir >= 90 => 'A / Sangat Baik',
-            $nilaiAkhir >= 80 => 'B / Baik',
-            $nilaiAkhir >= 70 => 'C / Cukup',
-            $nilaiAkhir >= 60 => 'D / Kurang',
-            default => 'E / Sangat Kurang',
-        };
-
-        $row = [
-            now()->timezone('Asia/Jakarta')->format('Y-m-d H:i:s'),
-            $validated['nama_siswa'],
-            $validated['nis'],
-            $validated['kelas'],
-            $validated['judul_pkl'],
-            $validated['nama_penguji'],
-            $validated['nilai']['laporan'],
-            $validated['nilai']['presentasi'],
-            $validated['nilai']['materi'],
-            $validated['nilai']['sikap'],
-            $nilaiAkhir,
-            $predikat,
-            $validated['catatan'] ?? '',
-        ];
-
-        try {
-            $this->sheet->appendRow(
-                config('google_sheets.sheet_nilai'),
-                $row
-            );
-        } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('error', 'Gagal menyimpan ke Google Sheets. Periksa konfigurasi/API. Detail: ' . $e->getMessage());
-        }
-
-        return redirect()
-            ->route('penilaian.create')
-            ->with('success', 'Nilai berhasil disimpan ke Google Sheets.');
-    }
+use App\Models\Seminar;
+use App\Models\Penilaian;
+class PenilaianController extends Controller {
+  public function index(){ $seminars = Seminar::all(); return view('penilaian.index', compact('seminars')); }
+  public function show($id){ $seminar = Seminar::findOrFail($id); $kriteria = Penilaian::kriteria(); return view('penilaian.show', compact('seminar','kriteria')); }
+  public function store(Request $request, $id){
+    // Kriteria: Laporan 20%, Presentasi 20%, Penguasaan 25%, Tanya Jawab 20%, Sikap 15%
+    $bobot = ['laporan'=>0.20,'presentasi'=>0.20,'penguasaan'=>0.25,'tanya_jawab'=>0.20,'sikap'=>0.15];
+    $total = 0;
+    foreach($bobot as $k=>$b){ $total += ($request->input($k,0) * $b); }
+    $predikat = $total >= 85 ? 'A (Sangat Baik)' : ($total >= 75 ? 'B (Baik)' : ($total >= 65 ? 'C (Cukup)' : 'D (Kurang)'));
+    $status = $total >= 65 ? 'LULUS' : 'TIDAK LULUS';
+    Penilaian::create(['seminar_id'=>$id,'dosen'=>'Pak Budi','nilai'=>$total,'predikat'=>$predikat,'status'=>$status,'detail'=>json_encode($request->only(array_keys($bobot)))]);
+    Seminar::where('id',$id)->update(['nilai'=>$total,'predikat'=>$predikat,'status'=>$status]);
+    return redirect()->route('hasil.index')->with('success',"Nilai tersimpan! Total: $total - $predikat - $status");
+  }
 }
